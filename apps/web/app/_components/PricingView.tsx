@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { Icon } from './Brand';
 import { SiteFooter, SiteHeader } from './SiteChrome';
 import ContactList from './ContactList';
@@ -18,10 +17,7 @@ const copy = {
     payments: 'I piani a pagamento sono abbonamenti Discord: scegli il piano e il server e paghi direttamente su Discord, che gestisce pagamento, IVA e rinnovi.',
     paymentsSoon: 'I piani a pagamento saranno presto disponibili come abbonamenti Discord. Nel frattempo ogni server può usare il piano Free.',
     monthly: 'Mensile',
-    yearly: 'Annuale',
     perMonth: '/mese',
-    perYear: '/anno',
-    save: 'risparmi',
     current: 'Gratis per sempre',
     free: { cta: 'Aggiungi Sentinel', text: 'Tutti i logger standard: ban, kick, ruoli, permessi, canali, messaggi modificati ed eliminati, AutoMod.' },
     tiers: {
@@ -65,10 +61,7 @@ const copy = {
     payments: 'Paid plans are Discord subscriptions: choose the plan and the server and pay directly in Discord, which handles payment, VAT and renewals.',
     paymentsSoon: 'Paid plans will soon be available as Discord subscriptions. Meanwhile, every server can use the Free plan.',
     monthly: 'Monthly',
-    yearly: 'Yearly',
     perMonth: '/month',
-    perYear: '/year',
-    save: 'save',
     current: 'Free forever',
     free: { cta: 'Add Sentinel', text: 'Every standard logger: bans, kicks, roles, permissions, channels, edited and deleted messages, AutoMod.' },
     tiers: {
@@ -108,13 +101,9 @@ const copy = {
 
 export default function PricingView({ locale, info }: { locale: Locale; info: PublicInfo | null }) {
   const c = copy[locale];
-  const [billing, setBilling] = useState<'MONTHLY' | 'YEARLY'>('MONTHLY');
   const plans = info ? TIER_ORDER.map((tier) => info.plans.find((plan) => plan.tier === tier)).filter((plan) => plan !== undefined) : [];
   const store = info?.discord ?? null;
-  // Yearly prices are shown only when Discord sells a yearly subscription.
-  const yearlyAvailable = Boolean(store && (['TIER1', 'TIER2', 'TIER3'] as const).some((tier) => store.links[tier].YEARLY));
-  const period = yearlyAvailable ? billing : 'MONTHLY';
-  const storeLink = (tier: string) => store?.links[tier as PaidTier]?.[period] ?? null;
+  const storeLink = (tier: string) => store?.links[tier as PaidTier]?.MONTHLY ?? null;
   const labels = limitLabels(locale);
   const check = (value: boolean) => value
     ? <span className="cell-yes" aria-label={c.included}><Icon name="check" size={16} /></span>
@@ -133,8 +122,7 @@ export default function PricingView({ locale, info }: { locale: Locale; info: Pu
           offers: plans.flatMap((plan) => plan.tier === 'FREE'
             ? [{ '@type': 'Offer', name: plan.name, price: '0', priceCurrency: 'USD' }]
             : [
-                { '@type': 'Offer', name: `${plan.name} (${c.monthly})`, price: (plan.monthlyCents / 100).toFixed(2), priceCurrency: 'USD' },
-                ...(yearlyAvailable ? [{ '@type': 'Offer', name: `${plan.name} (${c.yearly})`, price: (plan.yearlyCents / 100).toFixed(2), priceCurrency: 'USD' }] : [])
+                { '@type': 'Offer', name: `${plan.name} (${c.monthly})`, price: (plan.monthlyCents / 100).toFixed(2), priceCurrency: 'USD' }
               ])
         }] : []),
         {
@@ -166,26 +154,19 @@ export default function PricingView({ locale, info }: { locale: Locale; info: Pu
           {!info && <div className="notice notice-error">{c.unavailable}</div>}
 
           {info && <>
-            {yearlyAvailable && <div className="billing-toggle" role="tablist" aria-label={`${c.monthly} / ${c.yearly}`}>
-              <button role="tab" aria-selected={billing === 'MONTHLY'} className={billing === 'MONTHLY' ? 'active' : ''} onClick={() => setBilling('MONTHLY')}>{c.monthly}</button>
-              <button role="tab" aria-selected={billing === 'YEARLY'} className={billing === 'YEARLY' ? 'active' : ''} onClick={() => setBilling('YEARLY')}>{c.yearly}</button>
-            </div>}
-
             <div className="plan-grid">
               {plans.map((plan) => {
                 const free = plan.tier === 'FREE';
-                const price = period === 'YEARLY' ? plan.yearlyCents : plan.monthlyCents;
                 const link = free ? null : storeLink(plan.tier);
                 const buttonClass = `button button-lg ${!free && plan.tier === 'TIER2' ? 'button-primary' : 'button-secondary'}`;
-                const saving = plan.monthlyCents * 12 - plan.yearlyCents;
                 return (
                   <article className={`plan-card ${plan.tier === 'TIER2' ? 'plan-featured' : ''}`} key={plan.tier}>
                     <span className="plan-level mono">{free ? 'FREE' : `${locale === 'it' ? 'LIVELLO' : 'LEVEL'} ${plan.level}`}</span>
                     <h2>{plan.name}</h2>
                     <div className="plan-price">
-                      {free ? <strong>{formatPrice(0, locale)}</strong> : <><strong>{formatPrice(price, locale)}</strong><span>{period === 'YEARLY' ? c.perYear : c.perMonth}</span></>}
+                      {free ? <strong>{formatPrice(0, locale)}</strong> : <><strong>{formatPrice(plan.monthlyCents, locale)}</strong><span>{c.perMonth}</span></>}
                     </div>
-                    <p className="plan-sub">{free ? c.current : period === 'YEARLY' && saving > 0 ? `${c.save} ${formatPrice(saving, locale)}` : ' '}</p>
+                    <p className="plan-sub">{free ? c.current : ' '}</p>
                     <p className="plan-text">{free ? c.free.text : c.tiers[plan.tier as 'TIER1' | 'TIER2' | 'TIER3']}</p>
                     <ul className="plan-points">
                       <li><Icon name="clock" size={15} />{formatLimit('retentionDays', plan.limits.retentionDays, locale)} {locale === 'it' ? 'di storico' : 'of history'}</li>

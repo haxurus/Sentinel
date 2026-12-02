@@ -621,9 +621,6 @@ textarea { min-height: 84px; resize: vertical; line-height: 1.5; }
 .pricing-head h1 { margin: 16px 0 0; font-size: clamp(2.2rem, 5vw, 3.6rem); letter-spacing: -.04em; }
 .pricing-notice { display: flex; align-items: flex-start; gap: 10px; max-width: 860px; }
 .pricing-notice .icon { margin-top: 2px; color: var(--premium); }
-.billing-toggle { display: inline-flex; gap: 2px; margin: 12px 0 22px; padding: 3px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--bg-raised); }
-.billing-toggle button { min-height: 34px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: .86rem; font-weight: 600; }
-.billing-toggle button.active { background: var(--accent); color: var(--accent-ink); }
 .plan-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .plan-footnote { max-width: 860px; margin: 14px 0 0; color: var(--muted); font-size: .82rem; line-height: 1.55; }
 .plan-card { position: relative; display: flex; flex-direction: column; padding: 24px 22px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }

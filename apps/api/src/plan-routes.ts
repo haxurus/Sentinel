@@ -87,7 +87,7 @@ export async function registerPlanRoutes(app: FastifyInstance) {
     const session = await requireSuperAdmin(request, reply);
     if (!session) return;
     const sku = z.union([z.literal(''), snowflake]).nullable().optional();
-    const period = z.object({ MONTHLY: sku, YEARLY: sku }).partial();
+    const period = z.object({ MONTHLY: sku }).partial();
     const parsed = z.object({ TIER1: period, TIER2: period, TIER3: period }).partial().safeParse(request.body);
     if (!parsed.success) return reply.code(400).send({ error: 'INVALID_SKU' });
     const skus: Record<string, Record<string, string>> = {};

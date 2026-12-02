@@ -16,14 +16,13 @@ export type Plan = {
   name: string;
   level: number;
   monthlyCents: number;
-  yearlyCents: number;
   limits: PlanLimits;
   prioritySupport: boolean;
   customBranding: boolean;
 };
 export type Contacts = { email: string | null; discord: string | null; url: string | null };
 export type PaidTier = 'TIER1' | 'TIER2' | 'TIER3';
-export type StorePeriod = 'MONTHLY' | 'YEARLY';
+export type StorePeriod = 'MONTHLY';
 /** Discord Premium Apps store pages, where paid plans are bought. */
 export type DiscordStore = {
   enabled: boolean;

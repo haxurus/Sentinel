@@ -9,7 +9,8 @@ import type { Entitlement } from './discord.js';
  */
 
 export const PAID_TIERS = ['TIER1', 'TIER2', 'TIER3'] as const;
-export const SKU_PERIODS = ['MONTHLY', 'YEARLY'] as const;
+// Discord sells guild subscriptions only monthly.
+export const SKU_PERIODS = ['MONTHLY'] as const;
 export type PaidTier = (typeof PAID_TIERS)[number];
 export type SkuPeriod = (typeof SKU_PERIODS)[number];
 export type DiscordSkus = Partial<Record<PaidTier, Partial<Record<SkuPeriod, string>>>>;
@@ -53,7 +54,7 @@ export const skuIndex = (skus: DiscordSkus) => {
 export function storeLinks(skus: DiscordSkus, applicationId: string) {
   const links = {} as Record<PaidTier, Record<SkuPeriod, string | null>>;
   for (const tier of PAID_TIERS) {
-    links[tier] = { MONTHLY: null, YEARLY: null };
+    links[tier] = { MONTHLY: null };
     for (const period of SKU_PERIODS) {
       const id = skus[tier]?.[period];
       if (id) links[tier][period] = `https://discord.com/application-directory/${applicationId}/store/${id}`;

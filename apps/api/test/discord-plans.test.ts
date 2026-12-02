@@ -4,7 +4,7 @@ import { RENEWAL_GRACE_MS, decidePlan, parseSkus, plansFromEntitlements, storeLi
 
 const now = new Date('2026-10-13T12:00:00Z');
 const skus = parseSkus({
-  TIER1: { MONTHLY: '100000000000000001', YEARLY: '100000000000000002' },
+  TIER1: { MONTHLY: '100000000000000001' },
   TIER2: { MONTHLY: '100000000000000003' },
   TIER3: { MONTHLY: 'not-a-snowflake' },
   GOLD: { MONTHLY: '100000000000000009' }
@@ -14,7 +14,7 @@ const entitlement = (id: string, skuId: string, guildId: string | null, endsAt: 
 
 test('SKU configuration ignores unknown plans and invalid IDs', () => {
   assert.deepEqual(skus, {
-    TIER1: { MONTHLY: '100000000000000001', YEARLY: '100000000000000002' },
+    TIER1: { MONTHLY: '100000000000000001' },
     TIER2: { MONTHLY: '100000000000000003' }
   });
   assert.deepEqual(parseSkus(null), {});
@@ -24,8 +24,7 @@ test('SKU configuration ignores unknown plans and invalid IDs', () => {
 test('store links exist only for configured SKUs', () => {
   const store = storeLinks(skus, '900000000000000000');
   assert.equal(store.enabled, true);
-  assert.equal(store.links.TIER1.YEARLY, 'https://discord.com/application-directory/900000000000000000/store/100000000000000002');
-  assert.equal(store.links.TIER2.YEARLY, null);
+  assert.equal(store.links.TIER1.MONTHLY, 'https://discord.com/application-directory/900000000000000000/store/100000000000000001');
   assert.equal(store.links.TIER3.MONTHLY, null);
   assert.equal(storeLinks({}, '900000000000000000').enabled, false);
 });
@@ -37,14 +36,14 @@ test('each server gets its best active guild subscription', () => {
     entitlement('3', '100000000000000001', '500000000000000002', '2026-10-01T00:00:00Z'),
     entitlement('4', '100000000000000001', null),
     entitlement('5', '999999999999999999', '500000000000000003'),
-    entitlement('6', '100000000000000002', '500000000000000004', null)
+    entitlement('6', '100000000000000001', '500000000000000004', null)
   ], skus, now);
   assert.deepEqual([...plans.keys()].sort(), ['500000000000000001', '500000000000000004']);
   const pro = plans.get('500000000000000001')!;
   assert.equal(pro.tier, 'TIER2');
   assert.equal(pro.entitlementId, '2');
   assert.equal(pro.expiresAt!.getTime(), new Date('2026-11-13T12:00:00Z').getTime() + RENEWAL_GRACE_MS);
-  assert.deepEqual(plans.get('500000000000000004'), { tier: 'TIER1', billing: 'YEARLY', entitlementId: '6', expiresAt: null });
+  assert.deepEqual(plans.get('500000000000000004'), { tier: 'TIER1', billing: 'MONTHLY', entitlementId: '6', expiresAt: null });
 });
 
 test('sync decisions', () => {

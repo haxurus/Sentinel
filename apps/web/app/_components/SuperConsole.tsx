@@ -155,7 +155,6 @@ const copy = {
       title: 'Abbonamenti Discord',
       text: 'I piani a pagamento si vendono solo come abbonamenti per server tramite le App premium di Discord, agli stessi prezzi della pagina prezzi. Crea gli SKU nel Portale sviluppatori (Monetizzazione) e incolla qui i loro ID: i piani dei server si aggiornano da soli ogni due minuti.',
       monthly: 'SKU mensile',
-      yearly: 'SKU annuale (solo se Discord lo prevede)',
       price: 'Prezzo da impostare su Discord',
       save: 'Salva SKU',
       sync: 'Sincronizza ora',
@@ -327,7 +326,6 @@ const copy = {
       title: 'Discord subscriptions',
       text: 'Paid plans are sold only as per-server subscriptions through Discord Premium Apps, at the same prices as the pricing page. Create the SKUs in the Developer Portal (Monetization) and paste their IDs here: server plans update by themselves every two minutes.',
       monthly: 'Monthly SKU',
-      yearly: 'Yearly SKU (only if Discord offers it)',
       price: 'Price to set on Discord',
       save: 'Save SKUs',
       sync: 'Sync now',
@@ -938,7 +936,7 @@ function ContactsTab({ data, c, action }: Pick<TabProps, 'data' | 'c' | 'action'
 /* ------------------------------------------------------------------ discord */
 
 const PAID_TIERS: PaidTier[] = ['TIER1', 'TIER2', 'TIER3'];
-const STORE_PERIODS: StorePeriod[] = ['MONTHLY', 'YEARLY'];
+const STORE_PERIODS: StorePeriod[] = ['MONTHLY'];
 
 function DiscordTab({ data, c, locale, action, fmt }: TabProps) {
   const discord = data.discord;
@@ -971,7 +969,7 @@ function DiscordTab({ data, c, locale, action, fmt }: TabProps) {
           const plan = data.planCatalog.find((item) => item.tier === tier);
           return STORE_PERIODS.map((period) => (
             <label key={`${tier}.${period}`}>
-              {tierLabel(tier, locale)} · {period === 'MONTHLY' ? c.discord.monthly : c.discord.yearly}
+              {tierLabel(tier, locale)} · {c.discord.monthly}
               <input
                 className="mono"
                 value={skus[`${tier}.${period}`]}
@@ -980,7 +978,7 @@ function DiscordTab({ data, c, locale, action, fmt }: TabProps) {
                 maxLength={20}
                 placeholder="SKU ID"
               />
-              {plan && <small className="field-help">{c.discord.price}: {formatPrice(period === 'MONTHLY' ? plan.monthlyCents : plan.yearlyCents, locale)}</small>}
+              {plan && <small className="field-help">{c.discord.price}: {formatPrice(plan.monthlyCents, locale)}</small>}
             </label>
           ));
         })}

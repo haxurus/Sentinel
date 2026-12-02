@@ -7,7 +7,7 @@
 export const PLAN_TIERS = ['FREE', 'TIER1', 'TIER2', 'TIER3'] as const;
 export type PlanTier = (typeof PLAN_TIERS)[number];
 
-export const BILLING_PERIODS = ['MONTHLY', 'YEARLY', 'GIFT'] as const;
+export const BILLING_PERIODS = ['MONTHLY', 'GIFT'] as const;
 export type BillingPeriod = (typeof BILLING_PERIODS)[number];
 
 export type PlanLimits = {
@@ -32,7 +32,6 @@ export type PlanDefinition = {
   name: string;
   level: number;
   monthlyCents: number;
-  yearlyCents: number;
   limits: PlanLimits;
   prioritySupport: boolean;
   customBranding: boolean;
@@ -50,22 +49,22 @@ const PRO_LIMITS: PlanLimits = {
 
 export const PLANS: Record<PlanTier, PlanDefinition> = {
   FREE: {
-    tier: 'FREE', name: 'Free', level: 0, monthlyCents: 0, yearlyCents: 0,
+    tier: 'FREE', name: 'Free', level: 0, monthlyCents: 0,
     limits: { retentionDays: 15, eventsPerDay: 2_000, logChannels: 3, filterEntries: 15, mentionRoles: 1, roleBindings: 1, exportEvents: 1_000 },
     prioritySupport: false, customBranding: false
   },
   TIER1: {
-    tier: 'TIER1', name: 'Plus', level: 1, monthlyCents: 299, yearlyCents: 2_999,
+    tier: 'TIER1', name: 'Plus', level: 1, monthlyCents: 299,
     limits: { retentionDays: 30, eventsPerDay: 5_000, logChannels: 8, filterEntries: 40, mentionRoles: 2, roleBindings: 3, exportEvents: 10_000 },
     prioritySupport: true, customBranding: false
   },
   TIER2: {
-    tier: 'TIER2', name: 'Pro', level: 2, monthlyCents: 499, yearlyCents: 4_999,
+    tier: 'TIER2', name: 'Pro', level: 2, monthlyCents: 499,
     limits: PRO_LIMITS,
     prioritySupport: true, customBranding: false
   },
   TIER3: {
-    tier: 'TIER3', name: 'Brand', level: 3, monthlyCents: 899, yearlyCents: 8_999,
+    tier: 'TIER3', name: 'Brand', level: 3, monthlyCents: 899,
     limits: { ...PRO_LIMITS, retentionDays: 90, eventsPerDay: 25_000 },
     prioritySupport: true, customBranding: true
   }
