@@ -326,3 +326,13 @@ model Incident {
   @@index([key, resolvedAt])
   @@index([openedAt(sort: Desc)])
 }
+
+/// Discord Linked Roles: a user who connected Sentinel to a role. The refresh
+/// token (encrypted) lets plan sync update plan_level when a purchase changes.
+model LinkedRoleConnection {
+  userId        String   @id
+  refreshToken  String
+  planLevel     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}

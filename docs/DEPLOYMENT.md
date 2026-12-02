@@ -144,6 +144,22 @@ https://sentinel.example.com/backend/auth/discord/callback
 
 The value must match `PUBLIC_BASE_URL` exactly.
 
+### Linked Roles (plan roles in a server)
+
+Sentinel can give the buyer of a plan a role in a server through Discord
+Linked Roles. The bot registers a single metadata field, `plan_level`
+(0 none, 1 Plus, 2 Pro, 3 Brand, compared with "equal"), at every start.
+
+1. Add a second redirect URI: `https://sentinel.example.com/backend/linked-role/callback`.
+2. Set **Linked Roles Verification URL** (General Information) to
+   `https://sentinel.example.com/backend/linked-role`.
+3. In the server: Server Settings → Roles → the role → Links → Add requirement
+   → Sentinel → "Sentinel plan" equal to 1, 2 or 3.
+
+Members connect once by opening the role. Plan sync updates the value when a
+purchase starts, changes or ends; only the buyer of a guild subscription
+counts, never manual plans.
+
 ## 6. Configure GitHub
 
 First create the GitHub **`production` environment**, restrict it to the `main` branch, and, when available, require at least one reviewer. Then add the following secrets **inside the `production` environment** (not as general repository secrets):

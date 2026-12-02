@@ -108,3 +108,17 @@ export function effectiveTier(
 }
 
 export const planLimits = (tier: PlanTier) => PLANS[tier].limits;
+
+/**
+ * Discord Linked Roles: the only role-connection metadata Sentinel registers.
+ * plan_level is the highest plan a user bought (0 none, 1 Plus, 2 Pro,
+ * 3 Brand); type 3 (INTEGER_EQUAL) lets a server give one role per plan.
+ */
+export const LINKED_ROLE_METADATA = [{
+  type: 3,
+  key: 'plan_level',
+  name: 'Sentinel plan',
+  name_localizations: { it: 'Piano Sentinel' },
+  description: 'Plan bought: 1 = Plus, 2 = Pro, 3 = Brand',
+  description_localizations: { it: 'Piano acquistato: 1 = Plus, 2 = Pro, 3 = Brand' }
+}] as const;

@@ -25,6 +25,7 @@ const MAX_ENTITLEMENT_PAGES = 50;
 type RawEntitlement = {
   id: string;
   sku_id: string;
+  user_id?: string | null;
   guild_id?: string | null;
   type: number;
   deleted: boolean;
@@ -34,13 +35,13 @@ type RawEntitlement = {
 
 /**
  * Active (not ended, not deleted) entitlements of the application, through a
- * read-only REST call. Only what plan sync needs leaves the bot: the buyer's
- * user ID is not passed on.
+ * read-only REST call. Only what plan sync needs leaves the bot; the buyer's
+ * user ID is used for the Linked Roles of the users who connected them.
  */
 async function activeEntitlements(client: Client) {
   const applicationId = client.application?.id ?? client.user?.id;
   if (!applicationId) throw new Error('APPLICATION_UNAVAILABLE');
-  const result: Array<{ id: string; skuId: string; guildId: string | null; type: number; startsAt: string | null; endsAt: string | null }> = [];
+  const result: Array<{ id: string; skuId: string; userId: string | null; guildId: string | null; type: number; startsAt: string | null; endsAt: string | null }> = [];
   let after: string | null = null;
   for (let page = 0; page < MAX_ENTITLEMENT_PAGES; page += 1) {
     const query = new URLSearchParams({ exclude_ended: 'true', exclude_deleted: 'true', limit: '100' });
@@ -48,7 +49,7 @@ async function activeEntitlements(client: Client) {
     const rows = await client.rest.get(Routes.entitlements(applicationId), { query }) as RawEntitlement[];
     for (const row of rows) {
       if (row.deleted) continue;
-      result.push({ id: row.id, skuId: row.sku_id, guildId: row.guild_id ?? null, type: row.type, startsAt: row.starts_at ?? null, endsAt: row.ends_at ?? null });
+      result.push({ id: row.id, skuId: row.sku_id, userId: row.user_id ?? null, guildId: row.guild_id ?? null, type: row.type, startsAt: row.starts_at ?? null, endsAt: row.ends_at ?? null });
     }
     if (rows.length < 100) return result;
     // Pages are ordered by ID; continue after the highest one seen.

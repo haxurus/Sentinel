@@ -94,6 +94,23 @@ export function plansFromEntitlements(entitlements: Entitlement[], skus: Discord
   return best;
 }
 
+/**
+ * Linked Roles: the highest plan level (1 Plus, 2 Pro, 3 Brand) each user
+ * bought, among their guild subscriptions that are still running.
+ */
+export function buyerPlanLevels(entitlements: Entitlement[], skus: DiscordSkus, now = new Date()) {
+  const index = skuIndex(skus);
+  const levels = new Map<string, number>();
+  for (const entitlement of entitlements) {
+    const sku = index.get(entitlement.skuId);
+    if (!sku || !entitlement.guildId || !entitlement.userId) continue;
+    const endsAt = entitlement.endsAt ? new Date(entitlement.endsAt).getTime() : null;
+    if (endsAt !== null && (Number.isNaN(endsAt) || endsAt <= now.getTime())) continue;
+    levels.set(entitlement.userId, Math.max(levels.get(entitlement.userId) ?? 0, tierLevel(sku.tier)));
+  }
+  return levels;
+}
+
 type StoredPlan = { planTier: string; planExpiresAt: Date | null; planSource: string; planEntitlementId: string | null; planBilling: string | null };
 
 export type PlanDecision =

@@ -68,3 +68,17 @@ test('sync decisions', () => {
   assert.equal(decidePlan({ ...gift, planExpiresAt: new Date('2026-10-01T00:00:00Z') }, discord, now).kind, 'discord');
   assert.deepEqual(decidePlan(gift, undefined, now), { kind: 'keep' });
 });
+
+test('Linked Roles use the highest running plan each user bought', async () => {
+  const { buyerPlanLevels } = await import('../src/discord-plans.ts');
+  const later = '2026-11-13T12:00:00Z';
+  const levels = buyerPlanLevels([
+    { id: '1', skuId: '100000000000000001', userId: '200000000000000001', guildId: '300000000000000001', type: 8, startsAt: null, endsAt: later },
+    { id: '2', skuId: '100000000000000003', userId: '200000000000000001', guildId: '300000000000000002', type: 8, startsAt: null, endsAt: null },
+    // Ended, unknown SKU, or a user (not guild) subscription: ignored.
+    { id: '3', skuId: '100000000000000003', userId: '200000000000000002', guildId: '300000000000000003', type: 8, startsAt: null, endsAt: '2026-10-01T00:00:00Z' },
+    { id: '4', skuId: '999999999999999999', userId: '200000000000000003', guildId: '300000000000000004', type: 8, startsAt: null, endsAt: null },
+    { id: '5', skuId: '100000000000000001', userId: '200000000000000004', guildId: null, type: 8, startsAt: null, endsAt: null }
+  ], skus, now);
+  assert.deepEqual([...levels], [['200000000000000001', 2]]);
+});

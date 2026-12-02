@@ -1,3 +1,4 @@
+import { LINKED_ROLE_METADATA } from '@sentinel/shared';
 import { Routes, type Client, type EmbedBuilder, type Guild, type GuildMember, type TextChannel } from 'discord.js';
 
 export type GuildLeaveReason = 'super-console' | 'blocked-guild' | 'blocked-installer';
@@ -7,7 +8,8 @@ export type GuildLeaveReason = 'super-console' | 'blocked-guild' | 'blocked-inst
  * log delivery (dispatcher.ts). The REST capability policy independently
  * restricts the underlying requests to DELETE /users/@me/guilds/:guildId,
  * PATCH /guilds/:guildId/members/@me (nickname and banner only),
- * POST /users/@me/channels (one-to-one DM only) and POST /channels/:id/messages.
+ * POST /users/@me/channels (one-to-one DM only), POST /channels/:id/messages
+ * and PUT /applications/:id/role-connections/metadata (fixed schema only).
  */
 export async function leaveGuild(guild: Guild, _reason: GuildLeaveReason) {
   return guild.leave();
@@ -36,4 +38,9 @@ export async function postWelcome(channel: TextChannel, embed: EmbedBuilder) {
 /** One-time welcome DM to the owner of a server Sentinel just joined. */
 export async function sendOwnerWelcome(owner: GuildMember, embed: EmbedBuilder) {
   return owner.send({ embeds: [embed], allowedMentions: { parse: [] } });
+}
+
+/** Linked Roles: (re)registers the fixed plan_level metadata of the app. */
+export async function registerLinkedRoleMetadata(client: Client, applicationId: string) {
+  return client.rest.put(`/applications/${applicationId}/role-connections/metadata`, { body: LINKED_ROLE_METADATA });
 }

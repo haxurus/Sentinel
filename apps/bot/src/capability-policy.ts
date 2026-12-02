@@ -1,9 +1,10 @@
 import type { Client } from 'discord.js';
+import { LINKED_ROLE_METADATA } from '@sentinel/shared';
 
 export type DiscordCapabilityDecision = {
   method: string;
   route: string;
-  capability: 'read' | 'send-log-message' | 'leave-guild' | 'edit-own-profile' | 'open-dm';
+  capability: 'read' | 'send-log-message' | 'leave-guild' | 'edit-own-profile' | 'open-dm' | 'register-linked-role-metadata';
 };
 
 export class DiscordCapabilityViolation extends Error {
@@ -30,6 +31,9 @@ const OWN_PROFILE_FIELDS = new Set(['nick', 'banner']);
 // Opening a direct-message channel with one user, used only for the one-time
 // welcome to a server owner. Group DMs (access_tokens, nicks) stay blocked.
 const OPEN_DM_ROUTE = /^\/users\/@me\/channels$/;
+// The application's Linked Roles metadata schema, and only Sentinel's fixed
+// one: it describes the app and touches no server, member or role.
+const ROLE_METADATA_ROUTE = /^\/applications\/\d{17,20}\/role-connections\/metadata$/;
 const SNOWFLAKE = /^\d{17,20}$/;
 
 function normalizeMethod(value: unknown) {
@@ -86,6 +90,10 @@ export function evaluateDiscordCapability(methodValue: unknown, routeValue: unkn
 
   if (method === 'POST' && OPEN_DM_ROUTE.test(route) && openDmBodyAllowed(body)) {
     return { method, route, capability: 'open-dm' };
+  }
+
+  if (method === 'PUT' && ROLE_METADATA_ROUTE.test(route) && JSON.stringify(body) === JSON.stringify(LINKED_ROLE_METADATA)) {
+    return { method, route, capability: 'register-linked-role-metadata' };
   }
 
   throw new DiscordCapabilityViolation(method || '<unknown>', route);

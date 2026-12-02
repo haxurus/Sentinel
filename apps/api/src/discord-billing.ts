@@ -4,6 +4,7 @@ import { decidePlan, parseSkus, plansFromEntitlements, skuIndex } from './discor
 import { applyPlanLimits, systemAudit } from './plan-service.js';
 import { openIncident, recordAlert, resolveIncident } from './alerting.js';
 import { PLANS } from '@sentinel/shared';
+import { syncLinkedRoles } from './linked-roles.js';
 
 export { PAID_TIERS, SKU_PERIODS, parseSkus, storeLinks } from './discord-plans.js';
 
@@ -104,6 +105,8 @@ export async function syncDiscordPlans(log: Logger): Promise<SyncResult> {
       log.error({ err: error, guildId: row.guildId }, 'Unable to sync Discord plan');
     }
   }
+
+  await syncLinkedRoles(entitlements, skus, log).catch((error) => log.error({ err: error }, 'Unable to sync Linked Roles'));
 
   lastSync = { at: now.toISOString(), ok: true, entitlements: entitlements.length, changed };
   return lastSync;

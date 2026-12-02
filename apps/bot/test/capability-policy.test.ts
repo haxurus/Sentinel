@@ -48,3 +48,13 @@ test('installed policy guards every REST entry point', async () => {
   assert.deepEqual(calls, ['request GET /guilds/123456789012345678', 'post /channels/123456789012345678/messages', 'patch /guilds/123456789012345678/members/@me']);
   assert.equal(blocked.length, 5);
 });
+
+test('only the fixed Linked Roles metadata schema can be registered', async () => {
+  const { LINKED_ROLE_METADATA } = await import('@sentinel/shared');
+  const route = '/applications/123456789012345678/role-connections/metadata';
+  assert.equal(evaluateDiscordCapability('PUT', route, LINKED_ROLE_METADATA).capability, 'register-linked-role-metadata');
+  assert.throws(() => evaluateDiscordCapability('PUT', route, [{ ...LINKED_ROLE_METADATA[0], key: 'admin' }]), DiscordCapabilityViolation);
+  assert.throws(() => evaluateDiscordCapability('PUT', route), DiscordCapabilityViolation);
+  // A user's own role connection needs that user's OAuth token, never the bot's.
+  assert.throws(() => evaluateDiscordCapability('PUT', '/users/@me/applications/123456789012345678/role-connection', {}), DiscordCapabilityViolation);
+});

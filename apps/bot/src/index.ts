@@ -15,7 +15,7 @@ import { createStatusNotifier } from './status.js';
 import { queueConnection } from './queue.js';
 import { startInternalApi } from './internal-api.js';
 import { installDiscordCapabilityPolicy } from './capability-policy.js';
-import { leaveGuild } from './discord-actions.js';
+import { leaveGuild, registerLinkedRoleMetadata } from './discord-actions.js';
 import { redactText } from './security.js';
 
 const errorText = (error: unknown) => redactText(error instanceof Error ? `${error.name}: ${error.message}` : String(error));
@@ -102,6 +102,8 @@ client.once(Events.ClientReady, async (ready) => {
       { key: 'startedAt', value: `<t:${Math.floor(Date.now() / 1000)}:F>` }
     ]
   });
+  await registerLinkedRoleMetadata(client, ready.application.id)
+    .catch((error) => logger.warn({ error: errorText(error) }, 'Unable to register the Linked Roles metadata'));
   await markMissingGuildsRemoved(ready.guilds.cache.keys())
     .then((count) => { if (count) logger.info({ count }, 'Servers removed while offline'); })
     .catch((error) => logger.error({ error: errorText(error) }, 'Unable to reconcile removed servers'));

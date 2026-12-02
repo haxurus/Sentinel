@@ -18,7 +18,8 @@ import { decryptText, redactText, unprotectJson } from './security.js';
 import { exportJsonChunks, findForeignReference, isValidTimeZone, rateLimitKey } from './helpers.js';
 import { planOverview, registerPlanRoutes } from './plan-routes.js';
 import { guildTier, sweepExpiredPlans } from './plan-service.js';
-import { syncDiscordPlans } from './discord-billing.js';
+import { configuredSkus, syncDiscordPlans } from './discord-billing.js';
+import { registerLinkedRoleRoutes } from './linked-roles.js';
 import { filterEntryCount, logChannelSet, publicGuildSettings, requiredTierForKey } from './plan-rules.js';
 import { Readable } from 'node:stream';
 
@@ -792,6 +793,7 @@ app.get('/api/guilds/:guildId/export', async (request, reply) => {
 });
 
 await registerPlanRoutes(app);
+await registerLinkedRoleRoutes(app, configuredSkus);
 await registerMonitoringRoutes(app, apiLogs);
 await registerAlertRoutes(app);
 startMonitoring(app.log);
