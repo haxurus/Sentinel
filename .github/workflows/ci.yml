@@ -59,7 +59,7 @@ jobs:
         run: npm run db:migrate
 
       - name: Verify migrations match the Prisma schema
-        run: npm exec --workspace @sentinel/db -- prisma migrate diff --from-url "$DATABASE_URL" --to-schema-datamodel prisma/schema.prisma --exit-code
+        run: npm exec --workspace @sentinel/db -- prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
 
       - name: Apply and verify least-privilege database roles
         shell: bash
@@ -134,7 +134,7 @@ jobs:
           set -euo pipefail
           docker run --rm --read-only sentinel-ci-runtime:${GITHUB_SHA} node -e "
             const fs = require('fs');
-            for (const file of ['apps/api/dist/index.js', 'apps/bot/dist/index.js', 'apps/web/.next/BUILD_ID', 'node_modules/.prisma/client/index.js']) {
+            for (const file of ['apps/api/dist/index.js', 'apps/bot/dist/index.js', 'apps/web/.next/BUILD_ID', 'packages/db/dist/generated/prisma/client.js']) {
               if (!fs.existsSync(file)) { console.error('missing ' + file); process.exit(1); }
             }
             if (process.getuid() === 0) { console.error('runtime image runs as root'); process.exit(1); }

@@ -1,10 +1,13 @@
 generator client {
-  provider = "prisma-client-js"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
 }
 
+// The connection URL lives in prisma.config.ts (CLI) and src/index.ts (client).
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 model GuildSettings {
