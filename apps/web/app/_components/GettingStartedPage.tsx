@@ -3,7 +3,7 @@ import { StructuredData } from './StructuredData';
 import { SITE_URL } from './seo';
 import type { Locale } from '../i18n';
 
-const SUPPORT_SERVER = 'https://discord.gg/DDBGWP5fMX';
+const SUPPORT_SERVER = 'https://discord.gg/hV3sStcS2a';
 
 type Step = { id: string; title: string; body: Array<string | string[]> };
 

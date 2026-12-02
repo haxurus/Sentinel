@@ -9,7 +9,7 @@
 
 Sentinel watches what happens on a Discord server — bans, kicks, role and permission changes, edited and deleted messages, channels, invites, AutoMod and more — keeps an encrypted, searchable history and delivers each event to the log channel you choose. Everything is configured from a web dashboard.
 
-**[Add to Discord](https://sentinel.haxurus.com/backend/bot/invite)** · [Website](https://sentinel.haxurus.com/en) · [Pricing](https://sentinel.haxurus.com/en/pricing) · [Support server](https://discord.gg/DDBGWP5fMX) · [Privacy & terms](https://sentinel.haxurus.com/en/legal)
+**[Add to Discord](https://sentinel.haxurus.com/backend/bot/invite)** · [Website](https://sentinel.haxurus.com/en) · [Pricing](https://sentinel.haxurus.com/en/pricing) · [Support server](https://discord.gg/hV3sStcS2a) · [Privacy & terms](https://sentinel.haxurus.com/en/legal)
 
 - **Hosted instance:** [sentinel.haxurus.com](https://sentinel.haxurus.com) — open to every server, with a free plan
 - **Self-hosting:** run your own copy with Docker — see the [distribution rules](docs/DISTRIBUTION.md)
@@ -213,7 +213,7 @@ Sentinel records only what Discord exposes to the bot through the Gateway, REST 
 
 ## Support and contributing
 
-- **Questions and help:** the [Discord server](https://discord.gg/DDBGWP5fMX) — see [SUPPORT.md](.github/SUPPORT.md).
+- **Questions and help:** the [Discord server](https://discord.gg/hV3sStcS2a) — see [SUPPORT.md](.github/SUPPORT.md).
 - **Bugs and feature requests:** [open an issue](https://github.com/haxurus/Sentinel/issues/new/choose) using the forms.
 - **Security vulnerabilities:** report them [privately](https://github.com/haxurus/Sentinel/security/advisories/new), never in a public issue — see [SECURITY.md](SECURITY.md).
 - **Pull requests:** read [CONTRIBUTING.md](.github/CONTRIBUTING.md) first, including the project scope. Every pull request runs the full CI.

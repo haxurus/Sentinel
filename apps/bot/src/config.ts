@@ -22,5 +22,5 @@ export const config = {
   logLevel: process.env.LOG_LEVEL ?? 'info',
   // Public links in the welcome message. Self-hosted instances set their own.
   webUrl: (process.env.WEB_URL?.trim() || 'https://sentinel.haxurus.com').replace(/\/$/, ''),
-  supportUrl: process.env.SUPPORT_URL?.trim() || 'https://discord.gg/DDBGWP5fMX'
+  supportUrl: process.env.SUPPORT_URL?.trim() || 'https://discord.gg/hV3sStcS2a'
 };
