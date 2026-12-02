@@ -51,7 +51,7 @@ test('every high-volume logger needs a paid plan and limits grow with the tier',
 });
 
 test('plan prices and limits', () => {
-  assert.equal(PLANS.TIER1.monthlyCents, 199);
+  assert.equal(PLANS.TIER1.monthlyCents, 299);
   assert.equal(PLANS.TIER3.limits.eventsPerDay, 25_000);
 });
 

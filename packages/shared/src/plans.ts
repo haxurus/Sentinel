@@ -55,7 +55,7 @@ export const PLANS: Record<PlanTier, PlanDefinition> = {
     prioritySupport: false, customBranding: false
   },
   TIER1: {
-    tier: 'TIER1', name: 'Plus', level: 1, monthlyCents: 199, yearlyCents: 1_999,
+    tier: 'TIER1', name: 'Plus', level: 1, monthlyCents: 299, yearlyCents: 2_999,
     limits: { retentionDays: 30, eventsPerDay: 5_000, logChannels: 8, filterEntries: 40, mentionRoles: 2, roleBindings: 3, exportEvents: 10_000 },
     prioritySupport: true, customBranding: false
   },

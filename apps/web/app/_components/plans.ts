@@ -51,9 +51,9 @@ export function tierLabel(tier: string, locale: Locale) {
 export const tierShort = (tier: string) => ({ TIER1: 'Plus', TIER2: 'Pro', TIER3: 'Brand' } as Record<string, string>)[tier] ?? 'Free';
 
 export function formatPrice(cents: number, locale: Locale) {
-  return new Intl.NumberFormat(locale === 'it' ? 'it-IT' : 'en-IE', {
+  return new Intl.NumberFormat(locale === 'it' ? 'it-IT' : 'en-US', {
     style: 'currency',
-    currency: 'EUR',
+    currency: 'USD',
     minimumFractionDigits: cents % 100 ? 2 : 0
   }).format(cents / 100);
 }

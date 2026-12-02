@@ -131,10 +131,10 @@ export default function PricingView({ locale, info }: { locale: Locale; info: Pu
           applicationCategory: 'UtilitiesApplication',
           operatingSystem: 'Discord',
           offers: plans.flatMap((plan) => plan.tier === 'FREE'
-            ? [{ '@type': 'Offer', name: plan.name, price: '0', priceCurrency: 'EUR' }]
+            ? [{ '@type': 'Offer', name: plan.name, price: '0', priceCurrency: 'USD' }]
             : [
-                { '@type': 'Offer', name: `${plan.name} (${c.monthly})`, price: (plan.monthlyCents / 100).toFixed(2), priceCurrency: 'EUR' },
-                ...(yearlyAvailable ? [{ '@type': 'Offer', name: `${plan.name} (${c.yearly})`, price: (plan.yearlyCents / 100).toFixed(2), priceCurrency: 'EUR' }] : [])
+                { '@type': 'Offer', name: `${plan.name} (${c.monthly})`, price: (plan.monthlyCents / 100).toFixed(2), priceCurrency: 'USD' },
+                ...(yearlyAvailable ? [{ '@type': 'Offer', name: `${plan.name} (${c.yearly})`, price: (plan.yearlyCents / 100).toFixed(2), priceCurrency: 'USD' }] : [])
               ])
         }] : []),
         {

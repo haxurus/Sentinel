@@ -227,7 +227,7 @@ export default function PublicHome({ locale }: { locale: Locale }) {
           inLanguage: ['en', 'it'],
           license: 'https://www.gnu.org/licenses/agpl-3.0.html',
           isAccessibleForFree: true,
-          offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR', url: `${SITE_URL}/${locale}/pricing` },
+          offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', url: `${SITE_URL}/${locale}/pricing` },
           author: { '@type': 'Person', name: 'Haxurus', url: 'https://github.com/haxurus' },
           sameAs: [REPO_URL]
         },

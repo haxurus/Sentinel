@@ -181,7 +181,7 @@ Anyone can add the hosted bot: **Public Bot** must be enabled in the Developer P
 
 | | Free | Level 1 · Plus | Level 2 · Pro | Level 3 · Brand |
 |---|---|---|---|---|
-| Price | — | €1.99/month · €19.99/year | €4.99/month · €49.99/year | €8.99/month · €89.99/year |
+| Price | — | $2.99/month · $29.99/year | $4.99/month · $49.99/year | $8.99/month · $89.99/year |
 | Standard loggers | ✓ | ✓ | ✓ | ✓ |
 | High-volume loggers (messages, reactions, polls, interactions, Audit Log) | | ✓ | ✓ | ✓ |
 | Gateway diagnostics and server availability loggers | | | ✓ | ✓ |
