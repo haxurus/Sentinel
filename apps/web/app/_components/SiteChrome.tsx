@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
+import type { OwnerData } from '@sentinel/shared';
 import { Brand } from './Brand';
+import { ownerLegalLines } from './owner-lines';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import type { Locale } from '../i18n';
 
@@ -46,15 +48,18 @@ export function SiteHeader({
   );
 }
 
-export function SiteFooter({ locale, children }: { locale: Locale; children?: ReactNode }) {
+/** owner: from loadOwnerData() on server pages; VAT, address and PEC show only when set. */
+export function SiteFooter({ locale, owner, children }: { locale: Locale; owner?: OwnerData; children?: ReactNode }) {
+  const legal = owner ? ownerLegalLines(owner, locale) : [];
   return (
     <footer className="site-footer">
       <div className="site-container">
         {children}
         <div className="site-footer-bottom">
-          <span>Sentinel © 2026 · {locale === 'it' ? 'Fatto da' : 'Made by'} Haxurus · <a href="https://github.com/haxurus/Sentinel" target="_blank" rel="noreferrer">Open source (AGPL-3.0)</a> · <a href={`/${locale}/getting-started`}>{locale === 'it' ? 'Guida' : 'Guide'}</a> · <a href={`/${locale}/legal#privacy`}>Privacy</a> · <a href={`/${locale}/legal#terms`}>{locale === 'it' ? 'Termini' : 'Terms'}</a></span>
+          <span>Sentinel © 2026 · {locale === 'it' ? 'Fatto da' : 'Made by'} {owner?.brand.name ?? 'Haxurus'} · <a href="https://github.com/haxurus/Sentinel" target="_blank" rel="noreferrer">Open source (AGPL-3.0)</a> · <a href={`/${locale}/getting-started`}>{locale === 'it' ? 'Guida' : 'Guide'}</a> · <a href={`/${locale}/legal#privacy`}>Privacy</a> · <a href={`/${locale}/legal#terms`}>{locale === 'it' ? 'Termini' : 'Terms'}</a></span>
           <span className="mono">discord audit &amp; logging</span>
         </div>
+        {legal.length > 0 && <p className="site-footer-legal">{legal.join(' · ')}</p>}
       </div>
     </footer>
   );

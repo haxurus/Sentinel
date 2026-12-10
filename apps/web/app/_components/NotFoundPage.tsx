@@ -1,4 +1,5 @@
 import { SiteFooter, SiteHeader } from './SiteChrome';
+import { loadOwnerData } from './owner';
 import type { Locale } from '../i18n';
 
 const copy = {
@@ -20,7 +21,8 @@ const copy = {
   }
 } as const;
 
-export default function NotFoundPage({ locale }: { locale: Locale }) {
+export default async function NotFoundPage({ locale }: { locale: Locale }) {
+  const owner = await loadOwnerData();
   const c = copy[locale];
   return (
     <main className="public-site" lang={locale}>
@@ -37,7 +39,7 @@ export default function NotFoundPage({ locale }: { locale: Locale }) {
           </div>
         </div>
       </section>
-      <SiteFooter locale={locale} />
+      <SiteFooter locale={locale} owner={owner} />
     </main>
   );
 }

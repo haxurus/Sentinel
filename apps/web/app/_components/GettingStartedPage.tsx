@@ -1,4 +1,5 @@
 import { SiteFooter, SiteHeader } from './SiteChrome';
+import { loadOwnerData } from './owner';
 import { StructuredData } from './StructuredData';
 import { SITE_URL } from './seo';
 import type { Locale } from '../i18n';
@@ -121,7 +122,8 @@ function Paragraphs({ body }: { body: Step['body'] }) {
     : <p key={index}>{item}</p>)}</>;
 }
 
-export default function GettingStartedPage({ locale }: { locale: Locale }) {
+export default async function GettingStartedPage({ locale }: { locale: Locale }) {
+  const owner = await loadOwnerData();
   const c = copy[locale];
   return (
     <main className="public-site" lang={locale}>
@@ -184,7 +186,7 @@ export default function GettingStartedPage({ locale }: { locale: Locale }) {
           </div>
         </div>
       </section>
-      <SiteFooter locale={locale} />
+      <SiteFooter locale={locale} owner={owner} />
     </main>
   );
 }

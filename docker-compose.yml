@@ -124,6 +124,8 @@ services:
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL}
       WEB_URL: ${WEB_URL}
       SUPPORT_URL: ${SUPPORT_URL:-}
+      # Owner, contact and tax data for the legal pages; set it empty to use the built-in values.
+      OWNER_DATA_URL: ${OWNER_DATA_URL-https://haxurus.com/piva.json}
       SESSION_SECRET_FILE: /run/secrets/session_secret
       LOG_DATA_ENCRYPTION_KEY_FILE: /run/secrets/log_data_encryption_key
       BOT_INTERNAL_URL: http://bot:3002

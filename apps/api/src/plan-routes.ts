@@ -9,6 +9,7 @@ import { getGuildResources, refreshStatusChannel, sendStatusTest, setBotBranding
 import { findForeignReference } from './helpers.js';
 import { PlanError, changeGuildPlan, guildPlanUsage, guildTier } from './plan-service.js';
 import { config as appConfig } from './config.js';
+import { getOwnerData } from './owner-data.js';
 import { PAID_TIERS, SKU_PERIODS, lastDiscordSync, parseSkus, storeLinks, syncDiscordPlans } from './discord-billing.js';
 
 const snowflake = z.string().regex(/^\d{17,20}$/);
@@ -43,17 +44,21 @@ export async function registerPlanRoutes(app: FastifyInstance) {
   // Served to the pricing page (also server-side, from a single address), so
   // it is cached briefly instead of being rate limited per client.
   let publicInfoCache: { value: unknown; expires: number } | null = null;
-  app.get('/api/public/info', { config: { rateLimit: false } }, async () => {
+  app.get('/api/public/info', { config: { rateLimit: false } }, async (request) => {
     if (publicInfoCache && publicInfoCache.expires > Date.now()) return publicInfoCache.value;
-    const value = await loadPublicInfo();
+    const value = await loadPublicInfo(request.log);
     publicInfoCache = { value, expires: Date.now() + 30_000 };
     return value;
   });
 
-  const loadPublicInfo = async () => {
-    const config = await instanceConfig();
+  // Owner and legal data for the legal pages and the footer (cached in owner-data.ts).
+  app.get('/api/public/owner', { config: { rateLimit: false } }, async (request) => getOwnerData(request.log));
+
+  const loadPublicInfo = async (log: FastifyRequest['log']) => {
+    const [config, owner] = await Promise.all([instanceConfig(), getOwnerData(log)]);
     return {
-      contacts: { email: config.contactEmail, discord: config.contactDiscord, url: config.contactUrl },
+      // Public identity from the owner data file; the super console values are the fallback.
+      contacts: { email: owner.brand.contactEmail ?? config.contactEmail, discord: owner.brand.discord ?? config.contactDiscord, url: config.contactUrl },
       plans: publicPlans(),
       eventTiers: eventTiers(),
       discord: discordStore(config.discordSkus)

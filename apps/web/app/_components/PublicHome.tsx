@@ -1,5 +1,6 @@
 import { Icon, type IconName } from './Brand';
 import { SiteFooter, SiteHeader } from './SiteChrome';
+import { loadOwnerData } from './owner';
 import type { Locale } from '../i18n';
 import { StructuredData } from './StructuredData';
 import { REPO_URL, SITE_URL } from './seo';
@@ -204,7 +205,8 @@ const copy = {
   }
 } as const;
 
-export default function PublicHome({ locale }: { locale: Locale }) {
+export default async function PublicHome({ locale }: { locale: Locale }) {
+  const owner = await loadOwnerData();
   const c = copy[locale];
   const dashboard = `/${locale}/dashboard`;
   const invite = `/backend/bot/invite?lang=${locale}`;
@@ -415,7 +417,7 @@ export default function PublicHome({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      <SiteFooter locale={locale}>
+      <SiteFooter locale={locale} owner={owner}>
         <div className="footer-main">
           <p>{c.footer}</p>
           <nav>

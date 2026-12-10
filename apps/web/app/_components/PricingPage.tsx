@@ -1,6 +1,7 @@
 import PricingView from './PricingView';
 import type { Locale } from '../i18n';
 import type { PublicInfo } from './plans';
+import { loadOwnerData } from './owner';
 
 const apiOrigin = process.env.INTERNAL_API_URL || 'http://api:3001';
 
@@ -16,5 +17,6 @@ async function loadInfo(): Promise<PublicInfo | null> {
 
 /** Server component: plans and promotions come from the API at request time. */
 export default async function PricingPage({ locale }: { locale: Locale }) {
-  return <PricingView locale={locale} info={await loadInfo()} />;
+  const [info, owner] = await Promise.all([loadInfo(), loadOwnerData()]);
+  return <PricingView locale={locale} info={info} owner={owner} />;
 }

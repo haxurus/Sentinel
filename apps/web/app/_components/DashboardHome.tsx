@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Icon } from './Brand';
+import type { OwnerData } from '@sentinel/shared';
 import { SiteFooter, SiteHeader } from './SiteChrome';
 import type { Locale } from '../i18n';
 import { tierShort } from './plans';
@@ -75,7 +76,7 @@ const copy = {
   }
 } as const;
 
-export default function DashboardHome({ locale }: { locale: Locale }) {
+export default function DashboardHome({ locale, owner }: { locale: Locale; owner: OwnerData }) {
   const c = copy[locale];
   const home = `/${locale}`;
   const [guilds, setGuilds] = useState<Guild[]>([]);
@@ -169,7 +170,7 @@ export default function DashboardHome({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      <SiteFooter locale={locale} />
+      <SiteFooter locale={locale} owner={owner} />
     </main>
   );
 }

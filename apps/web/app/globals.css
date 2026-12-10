@@ -359,6 +359,7 @@ select {
 .site-footer .site-container > .site-footer-bottom:first-child { border-top: 0; }
 .site-footer-bottom a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
 .site-footer-bottom a:hover { color: var(--text); }
+.site-footer-legal { margin: -14px 0 0; padding-bottom: 26px; color: var(--faint); font-size: .74rem; }
 
 /* ==========================================================================
    Dashboard landing & super console

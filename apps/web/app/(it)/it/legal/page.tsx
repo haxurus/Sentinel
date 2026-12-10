@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import LegalPage from '../../../_components/LegalPage';
 import { pageMetadata } from '../../../_components/seo';
 
+// Owner data can change at any time; the API caches it for an hour.
+export const dynamic = 'force-dynamic';
 export const metadata: Metadata = pageMetadata({
   locale: 'it',
   path: '/legal',

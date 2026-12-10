@@ -1,6 +1,7 @@
 'use client';
 
 import { Icon } from './Brand';
+import type { OwnerData } from '@sentinel/shared';
 import { SiteFooter, SiteHeader } from './SiteChrome';
 import ContactList from './ContactList';
 import { StructuredData } from './StructuredData';
@@ -99,7 +100,7 @@ const copy = {
   }
 } as const;
 
-export default function PricingView({ locale, info }: { locale: Locale; info: PublicInfo | null }) {
+export default function PricingView({ locale, info, owner }: { locale: Locale; info: PublicInfo | null; owner: OwnerData }) {
   const c = copy[locale];
   const plans = info ? TIER_ORDER.map((tier) => info.plans.find((plan) => plan.tier === tier)).filter((plan) => plan !== undefined) : [];
   const store = info?.discord ?? null;
@@ -225,7 +226,7 @@ export default function PricingView({ locale, info }: { locale: Locale; info: Pu
         </div>
       </section>
 
-      <SiteFooter locale={locale} />
+      <SiteFooter locale={locale} owner={owner} />
     </main>
   );
 }

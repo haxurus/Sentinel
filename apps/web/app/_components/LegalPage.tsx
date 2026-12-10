@@ -1,13 +1,19 @@
+import type { OwnerData } from '@sentinel/shared';
 import { SiteFooter, SiteHeader } from './SiteChrome';
+import { loadOwnerData } from './owner';
+import { ownerLegalLines } from './owner-lines';
 import type { Locale } from '../i18n';
 
 type Section = { title: string; body: Array<string | string[]> };
 type Doc = { id: string; kicker: string; title: string; intro: string; sections: Section[] };
 
-const CONTACT = 'haxurus@icloud.com';
-const UPDATED = { it: '20 ottobre 2026', en: '20 October 2026' };
+// Date of the current text; a newer owner data file (new controller or tax data) moves it forward.
+const UPDATED = '2026-10-20';
 
-const copy: Record<Locale, { kicker: string; title: string; intro: string; updated: string; toc: string; docs: Doc[]; home: string; pricing: string }> = {
+/** name/privacy: legal owner and GDPR contact; support: public contact for service questions; details: VAT, address, PEC. */
+type LegalOwner = { name: string; privacy: string; support: string; details: string[] };
+
+const legalCopy = (o: LegalOwner): Record<Locale, { kicker: string; title: string; intro: string; updated: string; toc: string; docs: Doc[]; home: string; pricing: string }> => ({
   en: {
     kicker: 'Legal',
     title: 'Privacy policy and terms of service',
@@ -24,7 +30,8 @@ const copy: Record<Locale, { kicker: string; title: string; intro: string; updat
         intro: 'Sentinel is a Discord logging bot. It records what happens on the Discord servers where administrators add it, so that those administrators can review moderation and server activity.',
         sections: [
           { title: 'Who is responsible', body: [
-            `The hosted Sentinel service is operated by Haxurus ("we"). Contact: ${CONTACT}.`,
+            `The data controller and operator of the hosted Sentinel service is ${o.name} ("we"). Privacy requests: ${o.privacy}.`,
+            ...(o.details.length ? [o.details] : []),
             'The administrators of each Discord server decide whether to add Sentinel and which events to record; we process that data to provide the service to them. If you are a member of a server that uses Sentinel, you can also contact that server’s administrators.'
           ] },
           { title: 'Data we process', body: [
@@ -70,7 +77,7 @@ const copy: Record<Locale, { kicker: string; title: string; intro: string; updat
             'We use only strictly necessary cookies: a session cookie when you sign in, and short-lived cookies (10 minutes) that protect the Discord sign-in and remember your language. There are no analytics or advertising cookies.'
           ] },
           { title: 'Your rights', body: [
-            `You can ask to access, correct or delete your data, to restrict or object to its processing and to receive a copy of it, by writing to ${CONTACT}. Server administrators can also delete all data about a user from the dashboard. You have the right to lodge a complaint with your data protection authority (in Italy, the Garante per la protezione dei dati personali).`,
+            `You can ask to access, correct or delete your data, to restrict or object to its processing and to receive a copy of it, by writing to ${o.privacy}. Server administrators can also delete all data about a user from the dashboard. You have the right to lodge a complaint with your data protection authority (in Italy, the Garante per la protezione dei dati personali).`,
             'Sentinel is meant for Discord users who meet Discord’s minimum age requirements.'
           ] },
           { title: 'Changes', body: [
@@ -85,7 +92,7 @@ const copy: Record<Locale, { kicker: string; title: string; intro: string; updat
         intro: 'By adding Sentinel to a Discord server or using its dashboard you agree to these terms.',
         sections: [
           { title: 'The service', body: [
-            'Sentinel is a Discord bot and web dashboard that records server events and posts them to log channels. The hosted service is provided by Haxurus. The source code is published under the AGPL-3.0 licence; these terms govern the hosted service, not your use of the code.'
+            `Sentinel is a Discord bot and web dashboard that records server events and posts them to log channels. The hosted service is provided by ${o.name}. The source code is published under the AGPL-3.0 licence; these terms govern the hosted service, not your use of the code.`
           ] },
           { title: 'Your responsibilities', body: [
             [
@@ -98,7 +105,7 @@ const copy: Record<Locale, { kicker: string; title: string; intro: string; updat
           { title: 'Plans and payments', body: [
             'The Free plan is available to everyone. Paid plans (Plus, Pro, Brand) are sold only as Discord subscriptions, through Discord’s Premium Apps: Discord is the seller, processes the payment and handles taxes, renewals, cancellations and refunds under its own terms. A subscription applies to the server chosen when buying it and stays active until the end of the period paid. The operator may grant free trials or complimentary plans at its discretion. When a paid plan ends, the server returns to the Free plan: features outside it are switched off and its limits apply, but your configuration is not deleted.',
             'If we reduce what a paid plan includes, for example by lowering a limit or removing a logger, we tell subscribers in advance, through the support server, the website and the dashboard, so that they can cancel or change their subscription before the change takes effect. Additions and improvements can apply at any time.',
-            `For any problem with a subscription, contact us at ${CONTACT} or on the support server and we will try to solve it with you; refund requests are decided by Discord under its refund policy.`
+            `For any problem with a subscription, contact us at ${o.support} or on the support server and we will try to solve it with you; refund requests are decided by Discord under its refund policy.`
           ] },
           { title: 'Availability', body: [
             'We work to keep Sentinel available and reliable, but the service is provided “as is” and “as available”, without guaranteed uptime. Discord outages, missing bot permissions or maintenance can delay or prevent logs.'
@@ -111,7 +118,7 @@ const copy: Record<Locale, { kicker: string; title: string; intro: string; updat
           ] },
           { title: 'Changes and governing law', body: [
             'We may update these terms; the date at the top of this page shows the latest version, and continuing to use the service means you accept it. These terms are governed by Italian law, without prejudice to the mandatory consumer protection rules of your country of residence.',
-            `Questions: ${CONTACT}.`
+            `Questions: ${o.support}.`
           ] }
         ]
       }
@@ -133,7 +140,8 @@ const copy: Record<Locale, { kicker: string; title: string; intro: string; updat
         intro: 'Sentinel è un bot di log per Discord. Registra ciò che accade nei server Discord in cui gli amministratori lo aggiungono, così che possano controllare la moderazione e l’attività del server.',
         sections: [
           { title: 'Chi è responsabile', body: [
-            `Il servizio ospitato di Sentinel è gestito da Haxurus ("noi"). Contatto: ${CONTACT}.`,
+            `Titolare del trattamento e gestore del servizio ospitato di Sentinel è ${o.name} ("noi"). Richieste sulla privacy: ${o.privacy}.`,
+            ...(o.details.length ? [o.details] : []),
             'Gli amministratori di ciascun server Discord decidono se aggiungere Sentinel e quali eventi registrare; noi trattiamo quei dati per fornire loro il servizio. Se sei membro di un server che usa Sentinel puoi rivolgerti anche agli amministratori di quel server.'
           ] },
           { title: 'Quali dati trattiamo', body: [
@@ -179,7 +187,7 @@ const copy: Record<Locale, { kicker: string; title: string; intro: string; updat
             'Usiamo solo cookie tecnici necessari: un cookie di sessione quando accedi e cookie di breve durata (10 minuti) che proteggono l’accesso con Discord e ricordano la lingua. Non ci sono cookie di statistica o pubblicità.'
           ] },
           { title: 'I tuoi diritti', body: [
-            `Puoi chiedere di accedere ai tuoi dati, rettificarli o cancellarli, limitarne od opporti al trattamento e riceverne una copia scrivendo a ${CONTACT}. Gli amministratori dei server possono anche cancellare dalla dashboard tutti i dati relativi a un utente. Hai il diritto di presentare reclamo all’autorità di controllo (in Italia, il Garante per la protezione dei dati personali).`,
+            `Puoi chiedere di accedere ai tuoi dati, rettificarli o cancellarli, limitarne od opporti al trattamento e riceverne una copia scrivendo a ${o.privacy}. Gli amministratori dei server possono anche cancellare dalla dashboard tutti i dati relativi a un utente. Hai il diritto di presentare reclamo all’autorità di controllo (in Italia, il Garante per la protezione dei dati personali).`,
             'Sentinel è destinato agli utenti Discord che rispettano l’età minima richiesta da Discord.'
           ] },
           { title: 'Modifiche', body: [
@@ -194,7 +202,7 @@ const copy: Record<Locale, { kicker: string; title: string; intro: string; updat
         intro: 'Aggiungendo Sentinel a un server Discord o usando la sua dashboard accetti questi termini.',
         sections: [
           { title: 'Il servizio', body: [
-            'Sentinel è un bot Discord con dashboard web che registra gli eventi del server e li pubblica in canali di log. Il servizio ospitato è fornito da Haxurus. Il codice sorgente è pubblicato con licenza AGPL-3.0; questi termini regolano il servizio ospitato, non l’uso del codice.'
+            `Sentinel è un bot Discord con dashboard web che registra gli eventi del server e li pubblica in canali di log. Il servizio ospitato è fornito da ${o.name}. Il codice sorgente è pubblicato con licenza AGPL-3.0; questi termini regolano il servizio ospitato, non l’uso del codice.`
           ] },
           { title: 'Le tue responsabilità', body: [
             [
@@ -207,7 +215,7 @@ const copy: Record<Locale, { kicker: string; title: string; intro: string; updat
           { title: 'Piani e pagamenti', body: [
             'Il piano Free è disponibile per tutti. I piani a pagamento (Plus, Pro, Brand) si acquistano solo come abbonamenti Discord, tramite le App premium di Discord: il venditore è Discord, che elabora il pagamento e gestisce imposte, rinnovi, disdette e rimborsi secondo i propri termini. Un abbonamento vale per il server scelto al momento dell’acquisto e resta attivo fino alla fine del periodo pagato. Il gestore può concedere a sua discrezione periodi di prova o piani omaggio gratuiti. Alla fine di un piano a pagamento il server torna al piano Free: le funzioni non incluse vengono disattivate e si applicano i suoi limiti, ma la configurazione non viene cancellata.',
             'Se riduciamo ciò che un piano a pagamento include, per esempio abbassando un limite o togliendo un logger, lo comunichiamo prima agli abbonati, tramite il server di supporto, il sito e la dashboard, così che possano disdire o cambiare l’abbonamento prima che la modifica entri in vigore. Aggiunte e miglioramenti possono valere in qualsiasi momento.',
-            `Per qualsiasi problema con un abbonamento scrivici a ${CONTACT} o sul server di supporto e cercheremo di risolverlo insieme; le richieste di rimborso sono decise da Discord secondo la sua politica di rimborso.`
+            `Per qualsiasi problema con un abbonamento scrivici a ${o.support} o sul server di supporto e cercheremo di risolverlo insieme; le richieste di rimborso sono decise da Discord secondo la sua politica di rimborso.`
           ] },
           { title: 'Disponibilità', body: [
             'Lavoriamo per mantenere Sentinel disponibile e affidabile, ma il servizio è fornito “così com’è” e “come disponibile”, senza garanzie di continuità. Disservizi di Discord, permessi mancanti del bot o manutenzioni possono ritardare o impedire i log.'
@@ -220,13 +228,13 @@ const copy: Record<Locale, { kicker: string; title: string; intro: string; updat
           ] },
           { title: 'Modifiche e legge applicabile', body: [
             'Possiamo aggiornare questi termini; la data in alto indica la versione in vigore e continuare a usare il servizio significa accettarla. Questi termini sono regolati dalla legge italiana, fatte salve le norme inderogabili a tutela dei consumatori del Paese di residenza.',
-            `Domande: ${CONTACT}.`
+            `Domande: ${o.support}.`
           ] }
         ]
       }
     ]
   }
-};
+});
 
 const slug = (value: string) => value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -236,8 +244,18 @@ function Paragraphs({ body }: { body: Section['body'] }) {
     : <p key={index}>{item}</p>)}</>;
 }
 
-export default function LegalPage({ locale }: { locale: Locale }) {
-  const c = copy[locale];
+const formatDate = (isoDate: string, locale: Locale) =>
+  new Date(`${isoDate}T00:00:00Z`).toLocaleDateString(locale === 'it' ? 'it-IT' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+export default async function LegalPage({ locale }: { locale: Locale }) {
+  const data: OwnerData = await loadOwnerData();
+  const c = legalCopy({
+    name: data.owner.legalName,
+    privacy: data.privacy.email,
+    support: data.brand.contactEmail ?? data.privacy.email,
+    details: ownerLegalLines(data, locale)
+  })[locale];
+  const updated = data.legalChangedAt && data.legalChangedAt > UPDATED ? data.legalChangedAt : UPDATED;
   return (
     <main className="public-site" lang={locale}>
       <SiteHeader
@@ -262,7 +280,7 @@ export default function LegalPage({ locale }: { locale: Locale }) {
               <span className="kicker">{c.kicker}</span>
               <h1>{c.title}</h1>
               <p>{c.intro}</p>
-              <p className="legal-updated mono">{c.updated}: {UPDATED[locale]}</p>
+              <p className="legal-updated mono">{c.updated}: {formatDate(updated, locale)}</p>
             </header>
             {c.docs.map((doc) => (
               <article className="legal-doc" id={doc.id} key={doc.id}>
@@ -280,7 +298,7 @@ export default function LegalPage({ locale }: { locale: Locale }) {
           </div>
         </div>
       </section>
-      <SiteFooter locale={locale} />
+      <SiteFooter locale={locale} owner={data} />
     </main>
   );
 }
