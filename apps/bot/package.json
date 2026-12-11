@@ -13,7 +13,7 @@
   "dependencies": {
     "@sentinel/db": "0.3.0",
     "@sentinel/shared": "0.3.0",
-    "bullmq": "6.7.10",
+    "bullmq": "6.7.13",
     "discord.js": "14.28.1",
     "ioredis": "6.1.1",
     "pino": "10.4.0"
